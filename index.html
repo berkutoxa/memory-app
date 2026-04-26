@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>Memory Check</title>
+    <style>
+        :root {
+            --bg-color: #f2f2f7;
+            --card-bg: #ffffff;
+            --text-color: #1c1c1e;
+            --input-border: #d1d1d6;
+            --button-bg: #007aff;
+            --eye-color: #8e8e93;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #000000;
+                --card-bg: #1c1c1e;
+                --text-color: #ffffff;
+                --input-border: #3a3a3c;
+                --button-bg: #0a84ff;
+                --eye-color: #8e8e93;
+            }
+        }
+
+        body {
+            font-family: -apple-system, system-ui, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 85%;
+            max-width: 320px;
+        }
+
+        h1 { font-size: 1.4rem; margin-bottom: 25px; font-weight: 700; }
+
+        /* Контейнер для поля и глазика */
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px 45px 16px 16px; /* Отступ справа для иконки */
+            border: 1px solid var(--input-border);
+            border-radius: 14px;
+            font-size: 17px;
+            background: var(--card-bg);
+            color: var(--text-color);
+            box-sizing: border-box;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--eye-color);
+            user-select: none;
+            font-size: 18px;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background-color: var(--button-bg);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:active { opacity: 0.7; }
+
+        #result { margin-top: 20px; font-size: 15px; min-height: 22px; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .shake { animation: shake 0.2s ease-in-out 0s 2; border-color: #ff453a !important; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>Проверка памяти</h1>
+        <div class="input-wrapper">
+            <input type="password" id="passInput" placeholder="Пароль..." autocomplete="off">
+            <span class="toggle-password" onclick="toggleView()">👁️</span>
+        </div>
+        <button onclick="handleCheck()">Готово</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        // Вставь сюда свой хэш (сейчас там хэш от слова "password")
+        const SAVED_HASH = "051d4566bb8b1c770562ab81fa00ea90bc225526f89d74a03bf0b9bf9bd8b32b"; 
+
+        function toggleView() {
+            const input = document.getElementById('passInput');
+            const icon = document.querySelector('.toggle-password');
+            if (input.type === "password") {
+                input.type = "text";
+                icon.innerText = "🔒"; // Меняем иконку на замок, когда текст виден
+            } else {
+                input.type = "password";
+                icon.innerText = "👁️";
+            }
+        }
+
+        async function sha256(message) {
+            const msgBuffer = new TextEncoder().encode(message);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function handleCheck() {
+            const input = document.getElementById('passInput');
+            const result = document.getElementById('result');
+            const hash = await sha256(input.value);
+
+            if (hash === SAVED_HASH) {
+                result.innerText = "✅ Память в порядке!";
+                result.style.color = "#32d74b";
+                input.classList.remove('shake');
+                input.value = "";
+            } else {
+                result.innerText = "❌ Неверно";
+                result.style.color = "#ff453a";
+                input.classList.add('shake');
+                setTimeout(() => input.classList.remove('shake'), 400);
+            }
+        }
+    </script>
+</body>
+</html>
